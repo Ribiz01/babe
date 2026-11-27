@@ -14,7 +14,7 @@ MAX_W = 6.14 * 0.70         # stay below 75% of a real bill's width
 def bill():
     return ('<div class="bill"><img src="assets/front.jpg">'
             '<span class="stamp">SAMPLE</span>'
-            '<span class="note">SAMPLE · NOT LEGAL TENDER</span></div>')
+            '</div>')
 
 def build(name, cols, rows):
     uw, uh = PW - 2*MARGIN, PH - 2*MARGIN
@@ -30,11 +30,9 @@ html,body {{ margin:0; background:#fff }}
 .grid {{ display:grid; grid-template-columns:repeat({cols},{bw:.4f}in); grid-auto-rows:{bh:.4f}in }}
 .bill {{ position:relative; overflow:hidden; outline:.5px dashed #888; outline-offset:-.25px }}
 .bill img {{ width:100%; height:100%; object-fit:cover; display:block }}
-.stamp {{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%) rotate(-14deg);
-  font:900 {bh*0.42:.3f}in/1 "DejaVu Sans",sans-serif; letter-spacing:.06em; color:rgba(220,20,20,.78);
-  border:{bh*0.035:.3f}in solid rgba(220,20,20,.78); padding:0 .12em; border-radius:.08em; white-space:nowrap }}
-.note {{ position:absolute; left:0; right:0; bottom:{bh*0.02:.3f}in; text-align:center;
-  font:700 {bh*0.075:.3f}in/1 "DejaVu Sans",sans-serif; color:#c00; letter-spacing:.08em }}'''
+.stamp {{ position:absolute; left:{bh*0.06*RATIO:.3f}in; bottom:{bh*0.19:.3f}in; transform:rotate(-6deg); background:rgba(255,255,255,.75);
+  font:800 {bh*0.10:.3f}in/1 "DejaVu Sans",sans-serif; letter-spacing:.12em; color:rgba(200,25,25,.85);
+  border:{bh*0.008:.3f}in solid rgba(200,25,25,.85); padding:.08em .25em; border-radius:.15em; white-space:nowrap }}'''
     open(f"{name}.html","w").write(f'<!doctype html><html><head><meta charset="utf-8"><style>{css}</style></head><body>{pages}</body></html>')
     print(f"{name}: {cols}x{rows}={per}/page, {bw:.2f} x {bh:.2f} in ({bw/6.14:.0%} of real), {math.ceil(COUNT/per)} page(s)")
 
