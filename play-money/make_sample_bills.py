@@ -46,4 +46,5 @@ def best_one_page():
 
 build("sample_100_one_page", *best_one_page())
 build("sample_100_large", 2, 7)
+build("sample_100_fullwidth", 2, 6)                 # 2 across fills the Letter page width
 build("sample_100_biggest", 2, 4, landscape=True)   # max legal size, ~74% of real
