@@ -9,14 +9,15 @@ COUNT = 100
 MARGIN = 0.25
 PW, PH = 8.5, 11            # US Letter
 RATIO = 768 / 328           # width/height of assets/front.jpg
-MAX_W = 6.14 * 0.70         # stay below 75% of a real bill's width
+MAX_W = 6.14 * 0.74         # stay below 75% of a real bill's width
 
 def bill():
     return ('<div class="bill"><img src="assets/front.jpg">'
             '<span class="stamp">SAMPLE</span>'
             '</div>')
 
-def build(name, cols, rows):
+def build(name, cols, rows, landscape=False):
+    PW, PH = (11, 8.5) if landscape else (8.5, 11)
     uw, uh = PW - 2*MARGIN, PH - 2*MARGIN
     bw = min(uw/cols, uh/rows*RATIO, MAX_W)
     bh = bw / RATIO
@@ -45,3 +46,4 @@ def best_one_page():
 
 build("sample_100_one_page", *best_one_page())
 build("sample_100_large", 2, 7)
+build("sample_100_biggest", 2, 4, landscape=True)   # max legal size, ~74% of real
