@@ -34,26 +34,27 @@ WAV = waves(W, H)
 def bill(serial):
     s = f"PB{serial:05d}"
     return f'''<svg class="bill" viewBox="0 0 {W} {H}" xmlns="http://www.w3.org/2000/svg">
- <rect width="{W}" height="{H}" fill="#FFF6E5"/>
- <g fill="none" stroke="#7FD1C7" stroke-width=".8" opacity=".7">{WAV}</g>
- <rect x="8" y="8" width="{W-16}" height="{H-16}" rx="10" fill="none" stroke="#6A2C70" stroke-width="5"/>
- <rect x="16" y="16" width="{W-32}" height="{H-32}" rx="6" fill="none" stroke="#E08E0B" stroke-width="1.6" stroke-dasharray="4 3"/>
- <circle cx="235" cy="100" r="70" fill="#FFE3A3"/>
- <g fill="none" stroke="#6A2C70" stroke-width=".9">{ROS}</g>
- <circle cx="235" cy="100" r="44" fill="#6A2C70"/>
- <text x="235" y="111" font-size="30" font-weight="900" fill="#FFE3A3" text-anchor="middle" font-family="DejaVu Sans">{DENOM}</text>
- <g font-family="DejaVu Sans" font-weight="900" fill="#6A2C70">
-  <text x="30" y="52" font-size="34">{DENOM}</text>
-  <text x="{W-30}" y="52" font-size="34" text-anchor="end">{DENOM}</text>
-  <text x="30" y="{H-28}" font-size="34">{DENOM}</text>
-  <text x="{W-30}" y="{H-28}" font-size="34" text-anchor="end">{DENOM}</text>
+ <defs>
+  <linearGradient id="og" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB547"/><stop offset="1" stop-color="#E0661B"/></linearGradient>
+  <radialGradient id="cg"><stop offset="0" stop-color="#F7F4E8"/><stop offset="1" stop-color="#DCE6D3"/></radialGradient>
+ </defs>
+ <rect width="{W}" height="{H}" fill="#EEF1E4"/>
+ <g fill="none" stroke="#A9C3A6" stroke-width=".8" opacity=".8">{WAV}</g>
+ <rect x="7" y="7" width="{W-14}" height="{H-14}" rx="4" fill="none" stroke="#2E5B3B" stroke-width="7"/>
+ <rect x="16" y="16" width="{W-32}" height="{H-32}" rx="3" fill="none" stroke="#2E5B3B" stroke-width="1.2"/>
+ <ellipse cx="172" cy="100" rx="64" ry="62" fill="url(#cg)" stroke="#2E5B3B" stroke-width="1.5"/>
+ <g fill="none" stroke="#5E8C66" stroke-width=".8" transform="translate(-63 0) scale(1)">{ROS}</g>
+ <text x="172" y="116" font-size="48" fill="#2E5B3B" text-anchor="middle" font-family="DejaVu Sans">★</text>
+ <text x="172" y="142" font-size="9" font-weight="700" fill="#2E5B3B" text-anchor="middle" letter-spacing="2" font-family="DejaVu Sans">GOOD TIMES</text>
+ <g font-family="DejaVu Serif" font-weight="900" fill="#2E5B3B">
+  <text x="28" y="50" font-size="30">{DENOM}</text>
+  <text x="28" y="{H-26}" font-size="30">{DENOM}</text>
  </g>
- <text x="235" y="40" font-size="20" font-weight="900" fill="#6A2C70" text-anchor="middle" letter-spacing="3" font-family="DejaVu Serif">{EVENT}</text>
- <text x="235" y="{H-22}" font-size="11" font-weight="700" fill="#B3261E" text-anchor="middle" letter-spacing="1.5" font-family="DejaVu Sans">PLAY MONEY · NOT LEGAL TENDER</text>
- <text x="94" y="108" font-size="12" fill="#6A2C70" text-anchor="middle" font-family="DejaVu Sans Mono" font-weight="700">{s}</text>
- <text x="376" y="108" font-size="12" fill="#6A2C70" text-anchor="middle" font-family="DejaVu Sans Mono" font-weight="700">{s}</text>
- <text x="94" y="126" font-size="9" fill="#6A2C70" text-anchor="middle" font-family="DejaVu Sans">★ GOOD FOR FUN ★</text>
- <text x="376" y="126" font-size="9" fill="#6A2C70" text-anchor="middle" font-family="DejaVu Sans">★ EVENT ONLY ★</text>
+ <text x="{W-26}" y="144" font-size="84" font-weight="900" fill="url(#og)" stroke="#4B3C9E" stroke-width="3" paint-order="stroke" text-anchor="end" font-family="DejaVu Sans" letter-spacing="-3">{DENOM}</text>
+ <text x="182" y="34" font-size="15" font-weight="900" fill="#2E5B3B" text-anchor="middle" letter-spacing="3" font-family="DejaVu Serif">{EVENT}</text>
+ <text x="{W-90}" y="44" font-size="12" fill="#2E5B3B" text-anchor="middle" font-family="DejaVu Sans Mono" font-weight="700">{s}</text>
+ <text x="{W-90}" y="62" font-size="9" fill="#2E5B3B" text-anchor="middle" letter-spacing="1" font-family="DejaVu Sans">ONE HUNDRED FUN</text>
+ <text x="{W/2}" y="{H-22}" font-size="11" font-weight="700" fill="#B3261E" text-anchor="middle" letter-spacing="1.5" font-family="DejaVu Sans">PLAY MONEY · NOT LEGAL TENDER</text>
 </svg>'''
 
 def page_html(cols, rows, margin_in):
