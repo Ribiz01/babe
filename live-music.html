@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Live Music Count 🎶</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --peach:#FFE8DC; --blush:#FFD1DC; --rose:#FF6F91;
+    --plum:#6A3B5E; --cream:#FFF7F2; --gold:#FFB347; --mint:#3BB98A;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family:'Nunito',sans-serif;
+    background:linear-gradient(160deg,var(--peach) 0%,var(--blush) 55%,#FFC2D1 100%);
+    color:var(--plum); min-height:100vh;
+  }
+  .wrap { max-width:820px; margin:0 auto; padding:4vh 20px 8vh; }
+  header { text-align:center; margin-bottom:2rem; }
+  .back { display:inline-block; margin-bottom:1.2rem; color:var(--plum); font-weight:800; text-decoration:none; opacity:.75; }
+  .back:hover { opacity:1; }
+  h1 {
+    font-family:'Fraunces',serif; font-style:italic; font-weight:600;
+    font-size:clamp(2.4rem,9vw,4.4rem); line-height:1;
+    background:linear-gradient(120deg,var(--rose),var(--plum));
+    -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+  }
+  header p { margin-top:.8rem; font-weight:600; font-size:1.05rem; }
+
+  .card { background:var(--cream); border-radius:28px; padding:1.8rem; box-shadow:0 18px 40px rgba(255,111,145,.18); border:3px solid #fff; margin-bottom:1.4rem; }
+  .card h2 { font-family:'Fraunces',serif; font-style:italic; font-size:1.6rem; color:var(--rose); margin-bottom:.8rem; }
+  .muted { font-size:.95rem; font-weight:600; opacity:.75; }
+
+  .controls { display:flex; flex-wrap:wrap; gap:.7rem; justify-content:center; }
+  .btn { font-family:'Nunito',sans-serif; font-size:1.05rem; font-weight:800; background:var(--rose); color:#fff; border:none; padding:.9rem 2rem; border-radius:999px; cursor:pointer; box-shadow:0 10px 24px rgba(255,111,145,.4); transition:transform .15s; }
+  .btn:hover { transform:translateY(-2px) scale(1.03); }
+  .btn:active { transform:scale(.96); }
+  .btn.alt { background:#fff; color:var(--rose); box-shadow:0 6px 16px rgba(255,111,145,.2); }
+  .btn:focus-visible { outline:3px solid var(--plum); outline-offset:3px; }
+  #status { text-align:center; margin-top:1rem; font-weight:700; min-height:1.4rem; }
+  .meter { height:8px; border-radius:99px; background:var(--peach); overflow:hidden; margin-top:.8rem; }
+  .meter i { display:block; height:100%; width:0; background:linear-gradient(90deg,var(--gold),var(--rose)); transition:width .08s; }
+
+  /* note */
+  .note-grid { display:grid; grid-template-columns:1.1fr 1fr; gap:1.4rem; align-items:center; }
+  .big-note { text-align:center; }
+  #note { font-family:'Fraunces',serif; font-weight:600; font-size:clamp(4.5rem,20vw,7.5rem); line-height:1; color:var(--rose); transition:opacity .3s; }
+  #note sub { font-size:.38em; color:var(--plum); vertical-align:baseline; margin-left:.05em; }
+  #note.stale { opacity:.35; }
+  #freq { font-weight:700; margin-top:.3rem; }
+  .tuner { position:relative; height:54px; margin-top:1rem; }
+  .tuner .scale { position:absolute; left:0; right:0; top:24px; height:6px; border-radius:6px;
+    background:linear-gradient(90deg,#ffb3c4 0%,#ffe1a8 35%,#9be3c4 46%,#9be3c4 54%,#ffe1a8 65%,#ffb3c4 100%); }
+  .tuner .mid { position:absolute; left:50%; top:12px; width:2px; height:30px; background:var(--plum); opacity:.4; transform:translateX(-1px); }
+  #needle { position:absolute; top:6px; left:50%; width:6px; height:42px; border-radius:6px; background:var(--plum); transform:translateX(-3px); transition:left .12s; }
+  .tuner .lbls { position:absolute; left:0; right:0; bottom:-6px; display:flex; justify-content:space-between; font-size:.75rem; font-weight:700; opacity:.6; }
+  #cents { text-align:center; font-weight:800; margin-top:.9rem; }
+  #cents.ok { color:var(--mint); }
+
+  /* keyboard */
+  .kb { position:relative; height:120px; margin-top:1.4rem; user-select:none; }
+  .kb .w, .kb .b { position:absolute; top:0; border-radius:0 0 10px 10px; display:flex; align-items:flex-end; justify-content:center; font-size:.75rem; font-weight:800; padding-bottom:6px; transition:background .1s, transform .1s; }
+  .kb .w { width:calc(100% / 7); height:100%; background:#fff; border:2px solid var(--blush); color:var(--plum); }
+  .kb .b { width:calc(100% / 7 * .6); height:62%; background:var(--plum); color:#fff; z-index:2; font-size:.65rem; }
+  .kb .inkey.w { background:#FFF0D6; }
+  .kb .inkey.b { background:#E9A6C6; color:var(--plum); }
+  .kb .tonic.w { background:#FFE0A3; }
+  .kb .tonic.b { background:var(--gold); color:#fff; }
+  .kb .on { background:var(--rose) !important; color:#fff !important; transform:translateY(3px); }
+
+  .key-row { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; margin-top:1.2rem; }
+  #key { font-family:'Fraunces',serif; font-style:italic; font-size:1.5rem; color:var(--rose); margin-right:.4rem; }
+  .chip { background:var(--peach); border:2px solid #fff; border-radius:999px; padding:.25rem .75rem; font-weight:800; font-size:.95rem; }
+  .chip.tonic { background:var(--gold); color:#fff; }
+  .chip.on { background:var(--rose); color:#fff; }
+
+  /* count */
+  .beats { display:grid; grid-template-columns:repeat(4,1fr); gap:.8rem; margin-top:.6rem; }
+  .beat { aspect-ratio:1; border-radius:22px; background:var(--peach); border:3px solid #fff; display:flex; align-items:center; justify-content:center;
+    font-family:'Fraunces',serif; font-weight:600; font-size:clamp(2rem,9vw,3.4rem); color:var(--plum); opacity:.45; transition:transform .08s, background .08s, opacity .08s; }
+  .beat.on { background:var(--rose); color:#fff; opacity:1; transform:scale(1.07); }
+  .beat.on.one { background:var(--gold); }
+  .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:.7rem; margin-top:1.2rem; }
+  .stat { background:var(--peach); border-radius:18px; padding:.9rem .3rem; text-align:center; border:2px solid #fff; }
+  .stat .num { font-family:'Fraunces',serif; font-size:clamp(1.3rem,5.5vw,2rem); font-weight:600; color:var(--rose); line-height:1; }
+  .stat .lbl { font-size:.68rem; letter-spacing:.1em; text-transform:uppercase; font-weight:800; margin-top:.35rem; }
+  .row { display:flex; flex-wrap:wrap; gap:.6rem; align-items:center; justify-content:center; margin-top:1.2rem; }
+  select { font-family:inherit; font-weight:800; color:var(--plum); background:#fff; border:2px solid var(--blush); border-radius:999px; padding:.5rem .9rem; font-size:.95rem; }
+  label { font-weight:800; }
+
+  #trail { display:flex; flex-wrap:wrap; gap:.4rem; margin-top:.6rem; min-height:2rem; }
+  #trail .chip { animation:in .25s ease-out; }
+  @keyframes in { from { transform:scale(.6); opacity:0; } }
+
+  @media (max-width:600px) {
+    .note-grid { grid-template-columns:1fr; }
+    .stats { grid-template-columns:repeat(2,1fr); }
+    .card { padding:1.4rem; }
+  }
+  @media (prefers-reduced-motion:reduce) { * { transition:none !important; animation:none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="back" href="index.html">← back to us 💞</a>
+    <h1>Live Music Count</h1>
+    <p>Play or sing near your phone — I'll tell you the note, the notes that fit, and count the beat.</p>
+  </header>
+
+  <div class="card">
+    <div class="controls">
+      <button class="btn" id="startBtn">🎤 Start listening</button>
+      <button class="btn alt" id="tapBtn" title="Tap along to help it find the beat">👆 Tap beat</button>
+      <button class="btn alt" id="resetBtn">↺ Reset</button>
+    </div>
+    <div class="meter" aria-hidden="true"><i id="level"></i></div>
+    <p id="status">Tap “Start listening” and allow the microphone.</p>
+  </div>
+
+  <div class="card">
+    <h2>Which note 🎵</h2>
+    <div class="note-grid">
+      <div class="big-note">
+        <div id="note">–</div>
+        <div id="freq">waiting for sound…</div>
+      </div>
+      <div>
+        <div class="tuner" aria-hidden="true">
+          <div class="scale"></div><div class="mid"></div><div id="needle"></div>
+          <div class="lbls"><span>flat</span><span>in tune</span><span>sharp</span></div>
+        </div>
+        <div id="cents">&nbsp;</div>
+      </div>
+    </div>
+    <div class="kb" id="kb" aria-hidden="true"></div>
+    <div class="key-row">
+      <span id="key">Key: listening…</span>
+      <span id="scale"></span>
+    </div>
+    <p class="muted" style="margin-top:.6rem;">Notes highlighted on the keys are the ones that fit the song — play those to join in.</p>
+  </div>
+
+  <div class="card">
+    <h2>Music count 🥁</h2>
+    <div class="beats" id="beats"></div>
+    <div class="row">
+      <label for="meterSel">Beats per bar</label>
+      <select id="meterSel">
+        <option value="2">2</option><option value="3">3</option>
+        <option value="4" selected>4</option><option value="6">6</option>
+      </select>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num" id="bpm">–</div><div class="lbl">BPM</div></div>
+      <div class="stat"><div class="num" id="beatCount">0</div><div class="lbl">Beats</div></div>
+      <div class="stat"><div class="num" id="barCount">0</div><div class="lbl">Bars</div></div>
+      <div class="stat"><div class="num" id="noteCount">0</div><div class="lbl">Notes</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Notes you just played</h2>
+    <div id="trail"><span class="muted">Nothing yet.</span></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+  const MAJOR = [0,2,4,5,7,9,11], MINOR = [0,2,3,5,7,8,10];
+  // Krumhansl–Kessler key profiles
+  const KK_MAJ = [6.35,2.23,3.48,2.33,4.38,4.09,2.52,5.19,2.39,3.66,2.29,2.88];
+  const KK_MIN = [6.33,2.68,3.52,5.38,2.60,3.53,2.54,4.75,3.98,2.69,3.34,3.17];
+
+  const $ = id => document.getElementById(id);
+  const startBtn = $('startBtn'), statusEl = $('status');
+
+  // ---------- keyboard ----------
+  const kb = $('kb'), keyEls = [];
+  const whiteOrder = [0,2,4,5,7,9,11], blackPos = {1:1,3:2,6:4,8:5,10:6};
+  whiteOrder.forEach((pc, i) => {
+    const d = document.createElement('div');
+    d.className = 'w'; d.style.left = `calc(100% / 7 * ${i})`; d.textContent = NAMES[pc];
+    kb.appendChild(d); keyEls[pc] = d;
+  });
+  Object.entries(blackPos).forEach(([pc, slot]) => {
+    const d = document.createElement('div');
+    d.className = 'b'; d.style.left = `calc(100% / 7 * ${slot} - 100% / 7 * .3)`; d.textContent = NAMES[pc];
+    kb.appendChild(d); keyEls[pc] = d;
+  });
+
+  // ---------- beat boxes ----------
+  let beatsPerBar = 4;
+  function buildBeats() {
+    const box = $('beats'); box.innerHTML = '';
+    box.style.gridTemplateColumns = `repeat(${beatsPerBar},1fr)`;
+    for (let i = 1; i <= beatsPerBar; i++) {
+      const d = document.createElement('div');
+      d.className = 'beat'; d.textContent = i; box.appendChild(d);
+    }
+  }
+  buildBeats();
+  $('meterSel').addEventListener('change', e => { beatsPerBar = +e.target.value; buildBeats(); beatIndex = -1; });
+
+  // ---------- state ----------
+  let ctx = null, analyser = null, stream = null, running = false;
+  let timeBuf, freqBuf, prevMag = null;
+  const fluxHist = [];
+  let onsets = [];               // seconds (ctx time)
+  let lastOnset = -1, prevFlux = 0, prevPrevFlux = 0;
+  let bpm = 0, period = 0, nextBeat = 0, beatIndex = -1, beatCount = 0, barCount = 0;
+  let lastActivity = 0;
+  const midiHist = [];
+  let shownMidi = null, lastPitchAt = 0, noteCount = 0, candidateMidi = null, candidateSince = 0;
+  const pcWeight = new Array(12).fill(0);
+  let keyTonic = null, keyMinor = false;
+
+  function now() { return ctx ? ctx.currentTime : performance.now() / 1000; }
+
+  // ---------- pitch (McLeod pitch method) ----------
+  function detectPitch(buf, sr) {
+    const n = buf.length;
+    let rms = 0;
+    for (let i = 0; i < n; i++) rms += buf[i] * buf[i];
+    rms = Math.sqrt(rms / n);
+    if (rms < 0.008) return null;
+    const minLag = Math.floor(sr / 1400), maxLag = Math.min(n >> 1, Math.ceil(sr / 60));
+    const nsdf = new Float32Array(maxLag + 1);
+    for (let tau = 0; tau <= maxLag; tau++) {
+      let acf = 0, m = 0;
+      for (let i = 0, lim = n - tau; i < lim; i++) {
+        const a = buf[i], b = buf[i + tau];
+        acf += a * b; m += a * a + b * b;
+      }
+      nsdf[tau] = m > 0 ? 2 * acf / m : 0;
+    }
+    // collect key maxima between positive-going zero crossings
+    const peaks = [];
+    let tau = 1;
+    while (tau < maxLag && nsdf[tau] > 0) tau++;          // skip the zero-lag lobe
+    while (tau < maxLag) {
+      while (tau < maxLag && nsdf[tau] <= 0) tau++;
+      let best = -1, bestTau = -1;
+      while (tau < maxLag && nsdf[tau] > 0) {
+        if (nsdf[tau] > best) { best = nsdf[tau]; bestTau = tau; }
+        tau++;
+      }
+      if (bestTau > 0 && bestTau >= minLag) peaks.push(bestTau);
+    }
+    if (!peaks.length) return null;
+    let maxV = 0;
+    for (const p of peaks) maxV = Math.max(maxV, nsdf[p]);
+    const pick = peaks.find(p => nsdf[p] >= 0.9 * maxV);
+    const clarity = nsdf[pick];
+    if (clarity < 0.75) return null;
+    // parabolic interpolation
+    const a = nsdf[pick - 1], b = nsdf[pick], c = nsdf[pick + 1] ?? b;
+    const den = a - 2 * b + c;
+    const shift = den !== 0 ? 0.5 * (a - c) / den : 0;
+    const freq = sr / (pick + shift);
+    if (freq < 55 || freq > 1500) return null;
+    return { freq, clarity, rms };
+  }
+
+  // ---------- key estimate ----------
+  function estimateKey() {
+    const total = pcWeight.reduce((s, v) => s + v, 0);
+    if (total < 15) return;            // wait for a few seconds of notes
+    const mean = total / 12;
+    const corr = (prof, t) => {
+      const pm = prof.reduce((s, v) => s + v, 0) / 12;
+      let num = 0, dx = 0, dy = 0;
+      for (let i = 0; i < 12; i++) {
+        const x = pcWeight[(i + t) % 12] - mean, y = prof[i] - pm;
+        num += x * y; dx += x * x; dy += y * y;
+      }
+      return num / Math.sqrt(dx * dy || 1);
+    };
+    let best = -2, bt = 0, bm = false;
+    for (let t = 0; t < 12; t++) {
+      const cM = corr(KK_MAJ, t), cm = corr(KK_MIN, t);
+      if (cM > best) { best = cM; bt = t; bm = false; }
+      if (cm > best) { best = cm; bt = t; bm = true; }
+    }
+    if (best < 0.35) return;
+    // only switch keys when the new one is clearly better (avoids flicker between relative major/minor)
+    if (keyTonic !== null) {
+      const cur = corr(keyMinor ? KK_MIN : KK_MAJ, keyTonic);
+      // relative major/minor (e.g. C major ↔ A minor) share the same notes, so be extra sticky there
+      const relative = bm !== keyMinor && (bm ? (bt + 3) % 12 === keyTonic : (keyTonic + 3) % 12 === bt);
+      if (best - cur < (relative ? 0.3 : 0.15)) return;
+    }
+    if (bt !== keyTonic || bm !== keyMinor) { keyTonic = bt; keyMinor = bm; renderKey(); }
+  }
+
+  function renderKey() {
+    keyEls.forEach(el => el.classList.remove('inkey', 'tonic'));
+    if (keyTonic === null) { $('key').textContent = 'Key: listening…'; $('scale').innerHTML = ''; return; }
+    const steps = keyMinor ? MINOR : MAJOR;
+    $('key').textContent = `Key: ${NAMES[keyTonic]} ${keyMinor ? 'minor' : 'major'}`;
+    $('scale').innerHTML = steps.map((s, i) => {
+      const pc = (keyTonic + s) % 12;
+      keyEls[pc].classList.add(i === 0 ? 'tonic' : 'inkey');
+      return `<span class="chip${i === 0 ? ' tonic' : ''}" data-pc="${pc}">${NAMES[pc]}</span>`;
+    }).join('');
+    highlightNote(shownMidi);
+  }
+
+  function highlightNote(midi) {
+    keyEls.forEach(el => el.classList.remove('on'));
+    document.querySelectorAll('#scale .chip').forEach(c => c.classList.remove('on'));
+    if (midi == null) return;
+    const pc = ((midi % 12) + 12) % 12;
+    keyEls[pc].classList.add('on');
+    const chip = document.querySelector(`#scale .chip[data-pc="${pc}"]`);
+    if (chip) chip.classList.add('on');
+  }
+
+  function addTrail(midi) {
+    const trail = $('trail');
+    if (noteCount === 1) trail.innerHTML = '';
+    const c = document.createElement('span');
+    c.className = 'chip'; c.textContent = NAMES[midi % 12] + (Math.floor(midi / 12) - 1);
+    trail.appendChild(c);
+    while (trail.children.length > 24) trail.firstChild.remove();
+  }
+
+  function handlePitch(p, t) {
+    const midiF = 69 + 12 * Math.log2(p.freq / 440);
+    midiHist.push(midiF); if (midiHist.length > 5) midiHist.shift();
+    const sorted = [...midiHist].sort((a, b) => a - b);
+    const med = sorted[sorted.length >> 1];
+    const midi = Math.round(med);
+    const cents = Math.round((med - midi) * 100);
+    lastPitchAt = t;
+
+    // a note "counts" once it has been stable for ~80 ms
+    if (midi !== candidateMidi) { candidateMidi = midi; candidateSince = t; }
+    if (midi !== shownMidi && t - candidateSince > 0.08) {
+      shownMidi = midi; noteCount++; $('noteCount').textContent = noteCount; addTrail(midi);
+      highlightNote(midi);
+    }
+    pcWeight[((midi % 12) + 12) % 12] += p.clarity * 0.1;
+
+    if (shownMidi !== null) {
+      const noteEl = $('note');
+      noteEl.classList.remove('stale');
+      noteEl.innerHTML = `${NAMES[shownMidi % 12]}<sub>${Math.floor(shownMidi / 12) - 1}</sub>`;
+      $('freq').textContent = `${p.freq.toFixed(1)} Hz`;
+      const pct = Math.max(-50, Math.min(50, cents));
+      $('needle').style.left = `${50 + pct}%`;
+      const ce = $('cents');
+      if (Math.abs(cents) <= 5) { ce.textContent = 'in tune ✓'; ce.className = 'ok'; }
+      else { ce.textContent = `${cents > 0 ? '+' : ''}${cents} cents ${cents > 0 ? '(a bit sharp)' : '(a bit flat)'}`; ce.className = ''; }
+    }
+  }
+
+  // ---------- tempo ----------
+  function estimateTempo(t) {
+    onsets = onsets.filter(o => t - o < 10);
+    if (onsets.length < 4) return;
+    const votes = new Float32Array(181);   // index = bpm (70..180 used)
+    for (let i = 0; i < onsets.length; i++) {
+      for (let j = i + 1; j < onsets.length; j++) {
+        const d = onsets[j] - onsets[i];
+        if (d > 2.6) break;
+        for (let k = 1; k <= 4; k++) {
+          const b = 60 * k / d;
+          if (b < 70 || b > 180) continue;
+          const w = 1 / k;
+          const bi = Math.round(b);
+          for (let x = -2; x <= 2; x++) {
+            const idx = bi + x;
+            if (idx >= 70 && idx <= 180) votes[idx] += w * Math.exp(-(x * x) / 2);
+          }
+        }
+      }
+    }
+    let bestB = 0, bestV = 0;
+    for (let b = 70; b <= 180; b++) if (votes[b] > bestV) { bestV = votes[b]; bestB = b; }
+    if (!bestB) return;
+    // refine: weighted average around the peak
+    let s = 0, w = 0;
+    for (let b = bestB - 3; b <= bestB + 3; b++) if (b >= 70 && b <= 180) { s += b * votes[b]; w += votes[b]; }
+    const est = s / w;
+    bpm = bpm ? bpm * 0.7 + est * 0.3 : est;
+    if (Math.abs(bpm - est) > 12) bpm = est;            // tempo changed a lot: jump
+    period = 60 / bpm;
+    $('bpm').textContent = Math.round(bpm);
+  }
+
+  function onOnset(t) {
+    onsets.push(t); lastActivity = t;
+    estimateTempo(t);
+    if (!period) { fireBeat(t); return; }
+    if (!nextBeat || t - nextBeat > period * 2) { nextBeat = t; return; }
+    // pull the beat clock toward onsets that land near a beat
+    const phase = (t - (nextBeat - period)) / period;   // 0..1 since last beat
+    const err = phase > 0.5 ? (phase - 1) * period : phase * period;
+    if (Math.abs(err) < period * 0.25) nextBeat += err * 0.35;
+  }
+
+  function fireBeat(t) {
+    beatIndex = (beatIndex + 1) % beatsPerBar;
+    beatCount++;
+    if (beatIndex === 0) barCount++;
+    $('beatCount').textContent = beatCount;
+    $('barCount').textContent = barCount;
+    const boxes = $('beats').children;
+    for (let i = 0; i < boxes.length; i++) boxes[i].classList.toggle('on', i === beatIndex);
+    boxes[beatIndex].classList.toggle('one', beatIndex === 0);
+    clearTimeout(fireBeat.timer);
+    fireBeat.timer = setTimeout(() => { for (const b of boxes) b.classList.remove('on'); }, Math.min(220, (period || 0.4) * 500));
+  }
+
+  // ---------- main loop ----------
+  function loop() {
+    if (!running) return;
+    requestAnimationFrame(loop);
+    const t = now();
+    analyser.getFloatTimeDomainData(timeBuf);
+    analyser.getFloatFrequencyData(freqBuf);
+
+    // level meter
+    let rms = 0;
+    for (let i = 0; i < timeBuf.length; i++) rms += timeBuf[i] * timeBuf[i];
+    rms = Math.sqrt(rms / timeBuf.length);
+    $('level').style.width = Math.min(100, rms * 600) + '%';
+
+    // pitch from the newest 2048 samples
+    const p = detectPitch(timeBuf.subarray(timeBuf.length - 2048), ctx.sampleRate);
+    if (p) handlePitch(p, t);
+    else if (shownMidi !== null && t - lastPitchAt > 0.6) {
+      $('note').classList.add('stale'); highlightNote(null); midiHist.length = 0; candidateMidi = null; shownMidi = null;
+    }
+
+    // spectral flux onset detection (up to ~8 kHz)
+    const bins = Math.min(freqBuf.length, Math.floor(8000 / (ctx.sampleRate / analyser.fftSize)));
+    if (!prevMag) prevMag = new Float32Array(bins);
+    let flux = 0;
+    for (let i = 1; i < bins; i++) {
+      const m = Math.pow(10, freqBuf[i] / 20);
+      const d = m - prevMag[i];
+      if (d > 0) flux += d;
+      prevMag[i] = m;
+    }
+    fluxHist.push(flux); if (fluxHist.length > 45) fluxHist.shift();
+    const mean = fluxHist.reduce((s, v) => s + v, 0) / fluxHist.length;
+    const sd = Math.sqrt(fluxHist.reduce((s, v) => s + (v - mean) ** 2, 0) / fluxHist.length);
+    const thr = mean + 1.4 * sd + 0.02;
+    // previous frame was a local peak above threshold → onset
+    if (prevFlux > thr && prevFlux > flux && prevFlux >= prevPrevFlux && rms > 0.004 && t - lastOnset > 0.12) {
+      lastOnset = t; onOnset(t);
+    }
+    prevPrevFlux = prevFlux; prevFlux = flux;
+
+    // beat clock
+    if (period && nextBeat) {
+      if (t - lastActivity > 4) { nextBeat = 0; }        // music stopped: pause the count
+      else if (t >= nextBeat) { fireBeat(t); nextBeat += period; if (t > nextBeat) nextBeat = t + period; }
+    }
+
+    // slowly forget old notes so the key can follow the song
+    for (let i = 0; i < 12; i++) pcWeight[i] *= 0.9992;
+    if ((loop.n = (loop.n || 0) + 1) % 15 === 0) estimateKey();
+
+    if (t - lastActivity > 4 && t - lastPitchAt > 4 && running) statusEl.textContent = '👂 Listening… play something!';
+    else statusEl.textContent = '🎶 Hearing you!';
+  }
+
+  async function start() {
+    if (running) { stop(); return; }
+    if (!navigator.mediaDevices?.getUserMedia) {
+      statusEl.textContent = 'This browser can’t use the microphone here. Open the page over https (or in Chrome/Safari).';
+      return;
+    }
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+      });
+    } catch (e) {
+      statusEl.textContent = 'Microphone blocked 😕 — allow mic access in your browser settings and try again.';
+      return;
+    }
+    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+    await ctx.resume();
+    const src = ctx.createMediaStreamSource(stream);
+    analyser = ctx.createAnalyser();
+    analyser.fftSize = 4096;
+    analyser.smoothingTimeConstant = 0;
+    src.connect(analyser);
+    timeBuf = new Float32Array(analyser.fftSize);
+    freqBuf = new Float32Array(analyser.frequencyBinCount);
+    prevMag = null;
+    running = true;
+    startBtn.textContent = '⏸ Stop listening';
+    statusEl.textContent = '👂 Listening… play something!';
+    loop();
+  }
+
+  function stop() {
+    running = false;
+    stream?.getTracks().forEach(tr => tr.stop());
+    startBtn.textContent = '🎤 Start listening';
+    statusEl.textContent = 'Paused.';
+    $('level').style.width = '0';
+  }
+
+  function reset() {
+    onsets = []; bpm = 0; period = 0; nextBeat = 0; beatIndex = -1; beatCount = 0; barCount = 0;
+    noteCount = 0; shownMidi = null; midiHist.length = 0; pcWeight.fill(0); keyTonic = null;
+    $('bpm').textContent = '–'; $('beatCount').textContent = '0'; $('barCount').textContent = '0'; $('noteCount').textContent = '0';
+    $('note').textContent = '–'; $('freq').textContent = 'waiting for sound…'; $('cents').innerHTML = '&nbsp;';
+    $('needle').style.left = '50%';
+    $('trail').innerHTML = '<span class="muted">Nothing yet.</span>';
+    for (const b of $('beats').children) b.classList.remove('on', 'one');
+    renderKey(); highlightNote(null);
+  }
+
+  startBtn.addEventListener('click', start);
+  $('resetBtn').addEventListener('click', reset);
+  $('tapBtn').addEventListener('click', () => {
+    const t = now();
+    if (!running) { onsets.push(t); estimateTempo(t); fireBeat(t); return; }
+    onOnset(t);
+  });
+})();
+</script>
+</body>
+</html>
